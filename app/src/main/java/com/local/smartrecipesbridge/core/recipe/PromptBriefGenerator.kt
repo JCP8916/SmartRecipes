@@ -19,6 +19,11 @@ object PromptBriefGenerator {
         } else {
             "- NON usare foodProcessor (l'accessorio affettaverdure non è posseduto dall'utente)"
         }
+        val foodProcessorMappingLine = if (hasFoodProcessor) {
+            "- Affettare o grattugiare verdure/formaggi con accessorio affettaverdure -> \"foodProcessor\""
+        } else {
+            "- Affettare o grattugiare (accessorio affettaverdure NON posseduto) -> usa \"manualCooking\" a freddo (temperature: 0) oppure preparazione manuale con \"none\""
+        }
 
         return """
 Converti la ricetta definita sopra in formato JSON RFC 8259 valido conforme allo schema RecipeInput (schemaVersion: 1) per Monsieur Cuisine Smart (MC3.0), lingua ${locale.code}.
@@ -80,6 +85,27 @@ $foodProcessorLine
 - puree: { "type": "puree", "minutes": 0..2, "seconds": 0..59 } (30..120 s)
 - smoothie: { "type": "smoothie", "minutes": 0..2, "seconds": 0..59 } (30..120 s)
 - heatWater: { "type": "heatWater", "temperature": 37|40|...|100 }
+
+Regole di scelta della modalità (OBBLIGATORIO: mappa ogni azione culinaria al programma MC3.0 dedicato invece di usare sempre manualCooking):
+- Aggiungere ingredienti senza pesatura specifica, montare/rimuovere accessori (farfalla, cestello, spatola), azioni manuali o riposo -> "none"
+- Pesare un ingrediente direttamente nel boccale (5..5000 g) -> "scale"
+- Rosolare, soffriggere, dorare, appassire o scottare (es. cipolla, aglio, carne, verdure; max 14 min e max 500 g solidi) -> "roast"
+- Cuocere, sobbollire, mantecare, mescolare, emulsionare, montare o tritare a tempo/velocità controllata (cottura personalizzata) -> "manualCooking" (usa rotationDirection "left" / antiorario per risotti, pasta, legumi o pezzi delicati da non tritare; usa temperature: 0 per tritare/mescolare a freddo)
+- Tritare a impulsi rapidi a freddo (sotto i 60 °C, 1..20 s) -> "turbo"
+- Impastare pane, pizza, focaccia o pasta fresca soda -> "solidDoughKnead"
+- Impastare brioche, lievitati morbidi o impasti soffici -> "softDoughKnead"
+- Impastare pastelle, crêpes, pancake o torte liquide -> "liquidDoughKnead"
+- Cuocere al vapore (cestello o vaporiera, almeno 500 ml di liquido) -> "steam"
+- Cuocere a bassa temperatura, stufare lentamente o brasare (15..480 min, 37..95 °C) -> "slowCooking"
+- Cuocere sottovuoto (15..720 min, 40..85 °C) -> "sousVide"
+- Cuocere riso per assorbimento (20..40 min) -> "riceCooking"
+- Cuocere uova (alla coque, barzotte o sode) -> "cookingEggs"
+- Frullare in crema, vellutata, passato o purea (30..120 s) -> "puree"
+- Preparare frullati, frappè o smoothie (30..120 s) -> "smoothie"
+- Scaldare o portare a bollore acqua (fino a 1,5 L, 37..100 °C) -> "heatWater"
+- Lievitare impasti o fermentare / preparare yogurt (30..720 min, 37..65 °C) -> "fermentation"
+$foodProcessorMappingLine
+- Lavaggio preliminare del boccale (solo se previsto dalla ricetta) -> "precleaning"
 
 Regole obbligatorie MC3.0:
 - In manualCooking: speed max 3 se temperature > 0 °C oppure se rotationDirection è "left"; speed 7..10 per max 600 secondi (10 minuti) per step; tempo totale 1..5940 s; temperature solo negli step discreti indicati.

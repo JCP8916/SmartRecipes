@@ -19,6 +19,12 @@ class PromptBriefGeneratorTest {
         assertTrue(disabledPrompt.contains("Split Instruction & Cooking Steps"))
         assertTrue(disabledPrompt.contains("file \".json\" scaricabile"))
         assertTrue(disabledPrompt.contains("```json"))
+        assertTrue(disabledPrompt.contains("Regole di scelta della modalità"))
+        assertTrue(disabledPrompt.contains("Rosolare, soffriggere, dorare"))
+        assertTrue(disabledPrompt.contains("-> \"roast\""))
+        assertTrue(disabledPrompt.contains("-> \"manualCooking\""))
+        assertTrue(disabledPrompt.contains("-> \"steam\""))
+        assertTrue(disabledPrompt.contains("accessorio affettaverdure NON posseduto"))
 
         val enabledPrompt = PromptBriefGenerator.buildPrompt(
             locale = SupportedLocale.DE_DE,
@@ -28,6 +34,7 @@ class PromptBriefGeneratorTest {
         assertTrue(enabledPrompt.contains("Allgemeine Zutaten"))
         assertFalse(enabledPrompt.contains("NON usare foodProcessor"))
         assertTrue(enabledPrompt.contains("\"type\": \"foodProcessor\""))
+        assertTrue(enabledPrompt.contains("-> \"foodProcessor\""))
     }
 
     @Test
