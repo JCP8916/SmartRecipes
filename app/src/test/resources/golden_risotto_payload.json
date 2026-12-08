@@ -1,0 +1,114 @@
+{
+  "status": "draft",
+  "source": "member",
+  "languageLocale": "it-IT",
+  "deviceTypeIds": [13],
+  "title": "Risotto allo zafferano (Carnaroli)",
+  "description": "Risotto allo zafferano senza vino per 2 persone.",
+  "thumbnail": {
+    "portraitMediaId": null,
+    "landscapeMediaId": null
+  },
+  "detailsImage": {
+    "portraitMediaId": null,
+    "landscapeMediaId": null
+  },
+  "complexityId": 109,
+  "allowSocialSharing": false,
+  "categoryIds": [260, 473],
+  "nutrients": [
+    { "name": "calories", "unit": "kCal", "amount": 480 },
+    { "name": "fat", "unit": "g", "amount": 25 }
+  ],
+  "servingSizes": [
+    {
+      "amount": 2,
+      "maxServing": null,
+      "instruction": "Tritare la cipolla, rosolare e cuocere il riso con brodo e zafferano.",
+      "unit": "porzioni",
+      "isDefault": true,
+      "preparationTime": 5,
+      "readyInTime": 25,
+      "ingredientGroups": [
+        {
+          "name": "Ingredienti",
+          "isDefault": true,
+          "order": 0,
+          "ingredients": [
+            {
+              "name": "Cipolla bionda",
+              "isOptional": false,
+              "unit": "g",
+              "amount": "40",
+              "systemIngredientId": null,
+              "order": 1,
+              "ingredientCategory": null,
+              "iconUrl": null
+            },
+            {
+              "name": "Riso Carnaroli",
+              "isOptional": false,
+              "unit": "g",
+              "amount": "200",
+              "systemIngredientId": null,
+              "order": 2,
+              "ingredientCategory": null,
+              "iconUrl": null
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "title": "Inserire la cipolla",
+          "description": "Inserire 40 g di cipolla a pezzi nel boccale.",
+          "duration": null,
+          "mode": null,
+          "videoMedia": null,
+          "order": 0
+        },
+        {
+          "title": "Tritare la cipolla",
+          "description": "",
+          "duration": null,
+          "mode": {
+            "type": "customized",
+            "modeSetting": null,
+            "deviceSettings": [
+              {
+                "order": 0,
+                "temperature": 0,
+                "time": 5,
+                "speed": 5,
+                "clockwise": true
+              }
+            ]
+          },
+          "videoMedia": null,
+          "order": 1
+        },
+        {
+          "title": "Cuocere il risotto",
+          "description": "",
+          "duration": null,
+          "mode": {
+            "type": "customized",
+            "modeSetting": null,
+            "deviceSettings": [
+              {
+                "order": 0,
+                "temperature": 100,
+                "time": 960,
+                "speed": 1,
+                "clockwise": false
+              }
+            ]
+          },
+          "videoMedia": null,
+          "order": 2
+        }
+      ],
+      "order": 0
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+# Local tooling & build output
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+*.apk
+*.aab
+
+# Reference upstream clones excluded from build & VCS
+reference/
+
+# Signing secrets (NEVER commit)
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
