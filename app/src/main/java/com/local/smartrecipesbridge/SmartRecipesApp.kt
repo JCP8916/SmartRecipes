@@ -13,6 +13,7 @@ import com.local.smartrecipesbridge.core.storage.PendingRecipeCache
 import com.local.smartrecipesbridge.core.storage.PendingRecipeStore
 import com.local.smartrecipesbridge.core.storage.UserPreferencesRepo
 import com.local.smartrecipesbridge.core.storage.UserPreferencesStore
+import com.local.smartrecipesbridge.core.update.AppUpdateClient
 
 /**
  * Manual Dependency Injection container for SmartRecipes.
@@ -23,6 +24,7 @@ class AppContainer(appContext: Context) {
     val userPreferences: UserPreferencesStore = UserPreferencesRepo(appContext)
     val pendingRecipeStore: PendingRecipeStore = PendingRecipeCache(appContext.cacheDir)
     val presignedMediaClient: PresignedMediaClient = PresignedMediaClient()
+    val appUpdateClient: AppUpdateClient = AppUpdateClient()
     val imagePreparer: ImagePreparer = ImagePreparer(appContext)
     val proxyClient: McProxyClient = McProxyClient(
         cookieStore = cookieStore,

@@ -28,12 +28,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -44,20 +51,59 @@ import com.local.smartrecipesbridge.core.storage.PublishMode
 import com.local.smartrecipesbridge.ui.auth.ManualCookieDialog
 import com.local.smartrecipesbridge.ui.auth.clearClipboardBestEffort
 import com.local.smartrecipesbridge.ui.auth.wipeWebViewSession
+import com.local.smartrecipesbridge.ui.update.AppUpdateViewModel
+import com.local.smartrecipesbridge.ui.update.SettingsUpdateCardContent
+import com.local.smartrecipesbridge.ui.update.UpdateStatus
+import com.local.smartrecipesbridge.ui.update.launchApkInstallOrRequestPermission
+import com.local.smartrecipesbridge.ui.update.openUrlInBrowser
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
+    updateViewModel: AppUpdateViewModel,
     onOpenLogin: () -> Unit,
     onSessionUpdated: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val updateState by updateViewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
+    var autoInstallRequested by remember { mutableStateOf(false) }
+
+    val triggerInstall: (java.io.File) -> Unit = { apkFile ->
+        launchApkInstallOrRequestPermission(
+            context = context,
+            apkFile = apkFile,
+            onPermissionRequired = {
+                coroutineScope.launch {
+                    snackbarHostState.showSnackbar(
+                        "Abilita \"Consenti da questa origine\" per SmartRecipes, poi tocca di nuovo \"Installa aggiornamento\".",
+                    )
+                }
+            },
+            onInstallError = { msg ->
+                coroutineScope.launch { snackbarHostState.showSnackbar(msg) }
+            },
+        )
+    }
+
+    LaunchedEffect(updateState.status) {
+        val status = updateState.status
+        if (autoInstallRequested && status is UpdateStatus.ReadyToInstall) {
+            autoInstallRequested = false
+            triggerInstall(status.apkFile)
+        } else if (status is UpdateStatus.Error) {
+            autoInstallRequested = false
+        }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets.statusBars,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -272,7 +318,21 @@ fun SettingsScreen(
                 }
             }
 
-            // 5. Info & Open Source Licenses
+            // 5. App Updates (GitHub Releases)
+            SettingsSectionCard {
+                SettingsUpdateCardContent(
+                    updateState = updateState,
+                    onCheckUpdates = { updateViewModel.checkForUpdates(userInitiated = true) },
+                    onDownload = {
+                        autoInstallRequested = true
+                        updateViewModel.downloadUpdate()
+                    },
+                    onInstall = triggerInstall,
+                    onOpenReleasePage = { url -> openUrlInBrowser(context, url) },
+                )
+            }
+
+            // 6. Info & Open Source Licenses
             SettingsSectionCard {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(

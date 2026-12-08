@@ -13,6 +13,7 @@ App Android nativa (Kotlin / Jetpack Compose) che funge da bridge locale tra ric
 - **Foto copertina opzionale:** Ridimensionamento JPEG lato client e rimozione dei metadati EXIF prima dell'upload presigned.
 - **Pubblicazione privata o bozza:** Invio diretto al robot (`private-publish`) o salvataggio come bozza web (`draft`), più gestione dell'elenco ricette dell'account con spostamento nel cestino.
 - **Interfaccia Material You:** Tema chiaro e scuro automatico in base al tema di sistema.
+- **Aggiornamenti in-app:** Controllo automatico delle nuove versioni sulle GitHub Releases ufficiali con download integrato, verifica SHA-256 opzionale e avvio dell'installer di sistema (mantenendo accesso e impostazioni).
 
 ## Installazione (APK firmato)
 

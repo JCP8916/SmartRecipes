@@ -49,6 +49,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,6 +66,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.local.smartrecipesbridge.core.recipe.JsonSanitizer
 import com.local.smartrecipesbridge.ui.theme.SmartRecipesStatusColors
+import com.local.smartrecipesbridge.ui.update.AppUpdateViewModel
+import com.local.smartrecipesbridge.ui.update.HomeUpdateBanner
+import com.local.smartrecipesbridge.ui.update.UpdateStatus
+import com.local.smartrecipesbridge.ui.update.launchApkInstallOrRequestPermission
+import com.local.smartrecipesbridge.ui.update.openUrlInBrowser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -74,13 +80,43 @@ import java.nio.charset.StandardCharsets
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel,
+    updateViewModel: AppUpdateViewModel,
     onOpenLogin: () -> Unit,
     onOpenPreview: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val updateState by updateViewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+    var autoInstallRequested by remember { mutableStateOf(false) }
+
+    val triggerInstall: (java.io.File) -> Unit = { apkFile ->
+        launchApkInstallOrRequestPermission(
+            context = context,
+            apkFile = apkFile,
+            onPermissionRequired = {
+                coroutineScope.launch {
+                    snackbarHostState.showSnackbar(
+                        "Abilita \"Consenti da questa origine\" per SmartRecipes, poi tocca di nuovo \"Installa aggiornamento\".",
+                    )
+                }
+            },
+            onInstallError = { msg ->
+                coroutineScope.launch { snackbarHostState.showSnackbar(msg) }
+            },
+        )
+    }
+
+    LaunchedEffect(updateState.status) {
+        val status = updateState.status
+        if (autoInstallRequested && status is UpdateStatus.ReadyToInstall) {
+            autoInstallRequested = false
+            triggerInstall(status.apkFile)
+        } else if (status is UpdateStatus.Error) {
+            autoInstallRequested = false
+        }
+    }
 
     val jsonFilePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
@@ -128,6 +164,18 @@ fun HomeScreen(
                 style = MaterialTheme.typography.displaySmall,
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.padding(top = 2.dp, bottom = 2.dp),
+            )
+
+            // In-App GitHub Release Update Banner (shown only when a newer version is available)
+            HomeUpdateBanner(
+                updateState = updateState,
+                onDownload = {
+                    autoInstallRequested = true
+                    updateViewModel.downloadUpdate()
+                },
+                onInstall = triggerInstall,
+                onOpenReleasePage = { url -> openUrlInBrowser(context, url) },
+                onDismiss = updateViewModel::dismissHomeBanner,
             )
 
             // Session warning / error inline banner if needed

@@ -37,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
@@ -58,6 +59,7 @@ import com.local.smartrecipesbridge.ui.preview.RecipePreviewViewModel
 import com.local.smartrecipesbridge.ui.settings.SettingsScreen
 import com.local.smartrecipesbridge.ui.settings.SettingsViewModel
 import com.local.smartrecipesbridge.ui.theme.SmartRecipesTheme
+import com.local.smartrecipesbridge.ui.update.AppUpdateViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -187,6 +189,18 @@ private fun SmartRecipesNavHost(
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    val appContext = LocalContext.current.applicationContext
+
+    val appUpdateViewModel: AppUpdateViewModel = viewModel(
+        factory = AppUpdateViewModel.Factory(
+            appContext = appContext,
+            updateClient = container.appUpdateClient,
+        ),
+    )
+
+    LaunchedEffect(Unit) {
+        appUpdateViewModel.checkOnAppStartIfNeeded()
+    }
 
     val homeViewModel: HomeViewModel = viewModel(
         factory = HomeViewModel.Factory(
@@ -307,6 +321,7 @@ private fun SmartRecipesNavHost(
                 }
                 HomeScreen(
                     viewModel = homeViewModel,
+                    updateViewModel = appUpdateViewModel,
                     onOpenLogin = {
                         authLaunchedFromPreview = false
                         navController.navigate(Routes.AUTH)
@@ -388,6 +403,7 @@ private fun SmartRecipesNavHost(
                 }
                 SettingsScreen(
                     viewModel = settingsViewModel,
+                    updateViewModel = appUpdateViewModel,
                     onOpenLogin = {
                         authLaunchedFromPreview = false
                         navController.navigate(Routes.AUTH)
