@@ -16,10 +16,23 @@ App Android nativa (Kotlin / Jetpack Compose) che funge da bridge locale tra ric
 
 ## Installazione (APK firmato)
 
-1. Vai nella sezione **[Releases](../../releases)** di questo repository e scarica `app-release.apk`.
+### Download diretto da GitHub Releases
+
+1. Vai nella pagina **[Latest Release](https://github.com/JCP8916/SmartRecipes/releases/latest)** e scarica `app-release.apk`.
 2. Apri il file sul tuo dispositivo Android (Android 8.0 / API 26 o superiore).
 3. Se richiesto, consenti l'installazione da origini sconosciute per il browser o il file manager usato.
 4. Avvia **SmartRecipes**, tocca il badge account in alto a destra e accedi con il tuo account My Lidl.
+
+### Aggiornamenti automatici con Obtainium
+
+Se vuoi ricevere automaticamente le notifiche di aggiornamento direttamente da GitHub Releases tramite **[Obtainium](https://github.com/ImranR98/Obtainium)**:
+
+1. Apri **Obtainium** su Android e tocca **Aggiungi app** (*Add App*).
+2. Incolla l'URL del repository:
+   ```text
+   https://github.com/JCP8916/SmartRecipes
+   ```
+3. Tocca **Aggiungi** e poi **Installa**: Obtainium scaricherà automaticamente l'ultima release `app-release.apk` e ti avviserà a ogni nuova versione.
 
 > **Nota:** Se avevi installato una precedente versione di sviluppo con `applicationId` diverso (`com.local.smartrecipesbridge`), puoi disinstallarla prima o dopo aver installato questa release (`io.github.jcp8916.smartrecipes`).
 
